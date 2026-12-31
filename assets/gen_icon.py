@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate TailsShare icon.png, AppIcon.ico and design candidates (pure stdlib)."""
+"""Generate VpnWifiShare icon.png, AppIcon.ico and design candidates (pure stdlib)."""
 import math
 import os
 import struct

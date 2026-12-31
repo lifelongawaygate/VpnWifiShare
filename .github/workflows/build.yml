@@ -38,8 +38,8 @@ jobs:
       - name: Verify artifacts
         shell: pwsh
         run: |
-          $app = Get-Item .\dist\TailsShare.exe
-          $setup = Get-Item .\dist\TailsShare-Setup-*.exe | Select-Object -Last 1
+          $app = Get-Item .\dist\VpnWifiShare.exe
+          $setup = Get-Item .\dist\VpnWifiShare-Setup-*.exe | Select-Object -Last 1
           if (-not $app -or -not $setup) { throw 'Missing build artifacts' }
           Get-FileHash -Algorithm SHA256 $app.FullName, $setup.FullName |
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path -Leaf $_.Path)" }
@@ -48,5 +48,5 @@ jobs:
         with:
           name: tailsshare-build
           path: |
-            dist/TailsShare.exe
-            dist/TailsShare-Setup-*.exe
+            dist/VpnWifiShare.exe
+            dist/VpnWifiShare-Setup-*.exe

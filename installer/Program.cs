@@ -1,4 +1,4 @@
-// TailsShare Setup — single-file installer/uninstaller for TailsShare.
+// VpnWifiShare Setup — single-file installer/uninstaller for VpnWifiShare.
 // MIT License; derived installer UI code is original to this project.
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace TailsShareInstaller
+namespace VpnWifiShareInstaller
 {
     internal sealed class SetupException : Exception
     {
@@ -74,11 +74,15 @@ namespace TailsShareInstaller
 
     internal static class Engine
     {
-        public const string AppName = "TailsShare";
-        public const string AppExe = "TailsShare.exe";
+        public const string AppName = "VpnWifiShare";
+        public const string AppExe = "VpnWifiShare.exe";
         public const string StateFile = "install-state.ini";
         public const string UninstallerExe = "Uninstall.exe";
-        const string UninstallSubKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\TailsShare";
+        const string UninstallSubKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\VpnWifiShare";
+        // Legacy 1.1.x identity: recognized for in-place upgrade and removed on uninstall.
+        const string LegacyAppName = "TailsShare";
+        const string LegacyAppExe = "TailsShare.exe";
+        const string LegacyUninstallSubKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\TailsShare";
 
         public static bool IsAdmin()
         {
@@ -146,25 +150,36 @@ namespace TailsShareInstaller
             return result;
         }
 
+        static InstalledInfo FindBySubKey(bool machine, string subKey, string exeName)
+        {
+            using (RegistryKey root = KeyRoot(machine))
+            using (RegistryKey k = root.OpenSubKey(subKey))
+            {
+                if (k == null) return null;
+                string dir = k.GetValue("InstallLocation") as string;
+                if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return null;
+                if (!File.Exists(Path.Combine(dir, exeName))) return null;
+                return new InstalledInfo
+                {
+                    Dir = dir,
+                    Version = k.GetValue("DisplayVersion") as string ?? "",
+                    UninstallString = k.GetValue("UninstallString") as string ?? "",
+                    Machine = machine
+                };
+            }
+        }
+
         public static InstalledInfo FindInstalled()
         {
             InstalledInfo best = null;
             foreach (bool machine in new[] { true, false })
             {
-                using (RegistryKey root = KeyRoot(machine))
-                using (RegistryKey k = root.OpenSubKey(UninstallSubKey))
+                foreach (string[] pair in new[] {
+                    new[] { UninstallSubKey, AppExe },
+                    new[] { LegacyUninstallSubKey, LegacyAppExe } })
                 {
-                    if (k == null) continue;
-                    string dir = k.GetValue("InstallLocation") as string;
-                    if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
-                    if (!File.Exists(Path.Combine(dir, AppExe))) continue;
-                    InstalledInfo candidate = new InstalledInfo
-                    {
-                        Dir = dir,
-                        Version = k.GetValue("DisplayVersion") as string ?? "",
-                        UninstallString = k.GetValue("UninstallString") as string ?? "",
-                        Machine = machine
-                    };
+                    InstalledInfo candidate = FindBySubKey(machine, pair[0], pair[1]);
+                    if (candidate == null) continue;
                     if (best == null || CompareVersions(candidate.Version, best.Version) >= 0) best = candidate;
                 }
             }
@@ -237,7 +252,10 @@ namespace TailsShareInstaller
 
         public static bool StopRunningApp(bool stopSharing = true)
         {
-            Process[] procs = Process.GetProcessesByName(AppName);
+            var list = new List<Process>();
+            list.AddRange(Process.GetProcessesByName(AppName));
+            list.AddRange(Process.GetProcessesByName(LegacyAppName));
+            Process[] procs = list.ToArray();
             if (procs.Length == 0) return true;
             if (stopSharing)
             {
@@ -279,6 +297,9 @@ namespace TailsShareInstaller
         {
             warnings = "";
             dir = NormalizeDir(dir);
+            // Upgrade from a 1.1.x install: move to the new directory name.
+            if (string.Equals(Path.GetFileName(dir), LegacyAppName, StringComparison.OrdinalIgnoreCase))
+                dir = NormalizeDir(Path.Combine(Path.GetDirectoryName(dir), AppName));
             bool update = File.Exists(Path.Combine(dir, AppExe));
             string prevVersion = "";
             string prevState = Path.Combine(dir, StateFile);
@@ -345,6 +366,7 @@ namespace TailsShareInstaller
 
                 progress(Loc.T("state_registry"));
                 WriteRegistry(machine, dir, uninstaller, Path.Combine(dir, AppExe));
+                CleanupLegacyInstallation();
             }
             catch
             {
@@ -378,16 +400,22 @@ namespace TailsShareInstaller
 
         static void WriteRegistry(bool machine, string dir, string uninstaller, string appExe)
         {
-            // Remove a stale entry from the opposite scope if present.
-            using (RegistryKey other = KeyRoot(!machine))
-                try { other.DeleteSubKeyTree(UninstallSubKey, false); } catch { }
+            // Remove stale entries from the opposite scope and the legacy 1.1.x name.
+            foreach (bool m in new[] { true, false })
+            {
+                using (RegistryKey root = KeyRoot(m))
+                {
+                    try { root.DeleteSubKeyTree(UninstallSubKey, false); } catch { }
+                    try { root.DeleteSubKeyTree(LegacyUninstallSubKey, false); } catch { }
+                }
+            }
 
             using (RegistryKey root = KeyRoot(machine))
             using (RegistryKey k = root.CreateSubKey(UninstallSubKey, true))
             {
                 k.SetValue("DisplayName", AppName);
                 k.SetValue("DisplayVersion", BuildInfo.Version);
-                k.SetValue("Publisher", "TailsShare");
+                k.SetValue("Publisher", "VpnWifiShare");
                 k.SetValue("InstallLocation", dir);
                 k.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
                 k.SetValue("UninstallString", "\"" + uninstaller + "\" /U");
@@ -436,6 +464,55 @@ namespace TailsShareInstaller
                 string sm = StartMenuDir(m);
                 try { if (Directory.Exists(sm) && Directory.GetFileSystemEntries(sm).Length == 0) Directory.Delete(sm); } catch { }
             }
+            RemoveLegacyShortcuts();
+        }
+
+        static void RemoveLegacyShortcuts()
+        {
+            string desktop = DesktopDir();
+            string[] dirs = new string[]
+            {
+                desktop,
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "Microsoft", "Windows", "Start Menu", "Programs", LegacyAppName),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "Microsoft", "Windows", "Start Menu", "Programs", LegacyAppName)
+            };
+            foreach (string d in dirs)
+            {
+                try
+                {
+                    if (!Directory.Exists(d)) continue;
+                    foreach (string f in Directory.GetFiles(d, "*" + LegacyAppName + "*.lnk"))
+                        try { File.Delete(f); } catch { }
+                    if (!string.Equals(d, desktop, StringComparison.OrdinalIgnoreCase)
+                        && Directory.GetFileSystemEntries(d).Length == 0) Directory.Delete(d);
+                }
+                catch { }
+            }
+        }
+
+        // Remove the legacy 1.1.x installation leftovers after a successful rename-upgrade.
+        static void CleanupLegacyInstallation()
+        {
+            foreach (bool m in new[] { true, false })
+            {
+                using (RegistryKey root = KeyRoot(m))
+                    try { root.DeleteSubKeyTree(LegacyUninstallSubKey, false); } catch { }
+                string legacyDir = Path.Combine(m
+                    ? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"),
+                    LegacyAppName);
+                foreach (string name in new[] { LegacyAppExe, "LICENSE", "NOTICE.md", StateFile, UninstallerExe })
+                    try { File.Delete(Path.Combine(legacyDir, name)); } catch { }
+                try
+                {
+                    if (Directory.Exists(legacyDir) && Directory.GetFileSystemEntries(legacyDir).Length == 0)
+                        Directory.Delete(legacyDir);
+                }
+                catch { }
+            }
+            RemoveLegacyShortcuts();
         }
 
         // Returns true if execution was handed off to a temporary copy (caller should exit).
@@ -445,7 +522,7 @@ namespace TailsShareInstaller
             string self = Assembly.GetExecutingAssembly().Location;
             if (!o.FromTemp && string.Equals(Path.GetDirectoryName(Path.GetFullPath(self)), dir, StringComparison.OrdinalIgnoreCase))
             {
-                string temp = Path.Combine(Path.GetTempPath(), "TailsShare-Uninstall-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
+                string temp = Path.Combine(Path.GetTempPath(), "VpnWifiShare-Uninstall-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
                 File.Copy(self, temp, true);
                 Options child = new Options
                 {
@@ -464,7 +541,10 @@ namespace TailsShareInstaller
             foreach (bool m in new[] { true, false })
             {
                 using (RegistryKey root = KeyRoot(m))
+                {
                     try { root.DeleteSubKeyTree(UninstallSubKey, false); } catch { }
+                    try { root.DeleteSubKeyTree(LegacyUninstallSubKey, false); } catch { }
+                }
             }
 
             foreach (string name in new[] { AppExe, "LICENSE", "NOTICE.md", StateFile, UninstallerExe })
@@ -476,11 +556,14 @@ namespace TailsShareInstaller
                 if (Directory.Exists(dir) && Directory.GetFileSystemEntries(dir).Length == 0) Directory.Delete(dir);
             }
             catch { }
+            CleanupLegacyInstallation();
 
             if (o.Purge)
             {
                 try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\ShareVPN", false); } catch { }
-                try { Directory.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppName), true); } catch { }
+                string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                try { Directory.Delete(Path.Combine(local, AppName), true); } catch { }
+                try { Directory.Delete(Path.Combine(local, LegacyAppName), true); } catch { }
             }
 
             if (o.FromTemp) ScheduleSelfDelete(self);

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0
+
+- Renamed the project from `TailsShare` to `VpnWifiShare` so the name states what it does:
+  share a Windows VPN connection over a Wi‑Fi hotspot. App, installer, repository, titles,
+  logs and documentation are unified under the new name.
+- Preserved full upgrade compatibility: existing `%LOCALAPPDATA%\TailsShare\settings.ini`
+  and `HKCU\Software\ShareVPN` settings migrate automatically on first run to
+  `%LOCALAPPDATA%\VpnWifiShare\settings.ini`; old logs are copied forward; the installer
+  detects the legacy uninstall entry and installation directory for in-place upgrades.
+- Added PR privacy/license gate (`tools/check_privacy.py`), `CODEOWNERS`, `SECURITY.md`,
+  `MAINTAINERS.md` and `GOVERNANCE.md` for multi-reviewer governance.
+
 ## 1.1.5
 
 - 修正路由后仅检查 WinRT 热点状态、未校验虚拟热点网卡是否存在的缺陷，避免热点丢失时仍报「Apply OK」导致连上即断网。

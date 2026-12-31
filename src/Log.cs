@@ -1,4 +1,4 @@
-// TailsShare - lightweight diagnostic log.
+// VpnWifiShare - lightweight diagnostic log.
 // Derived from Share VPN for Windows (Copyright (c) 2026 plaipa, MIT License; see LICENSE).
 // Passwords and hotspot credentials are never written to the log.
 using System;
@@ -20,8 +20,8 @@ namespace ShareVPN
             get
             {
                 string dir = System.IO.Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TailsShare");
-                return System.IO.Path.Combine(dir, "TailsShare.log");
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VpnWifiShare");
+                return System.IO.Path.Combine(dir, "VpnWifiShare.log");
             }
         }
 
@@ -38,6 +38,14 @@ namespace ShareVPN
                 {
                     string path = FilePath;
                     Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+                    if (!File.Exists(path))
+                    {
+                        // Carry over the 1.1.x log on first run after the rename.
+                        string legacy = System.IO.Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                            "TailsShare", "TailsShare.log");
+                        try { if (File.Exists(legacy)) File.Copy(legacy, path); } catch (Exception) { }
+                    }
                     var fi = new FileInfo(path);
                     if (fi.Exists && fi.Length > MaxBytes)
                     {

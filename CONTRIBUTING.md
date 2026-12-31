@@ -18,16 +18,16 @@
 ## 提交 PR 前的自查
 
 - [ ] `powershell -ExecutionPolicy Bypass -File build.ps1` 与 `build-installer.ps1` 均成功
-- [ ] `TailsShare.exe --diag <file>` 运行正常，输出中无个人网络信息泄露到文档或测试文件
-- [ ] `TailsShare.exe --apply` 后 ICS 注册表与虚拟热点网卡索引一致，失败时明确报错而不是假成功
-- [ ] `TailsShare.exe --render <file.png>` 检查主界面与 `help` 页无遮挡、无圆角残边
+- [ ] `VpnWifiShare.exe --diag <file>` 运行正常，输出中无个人网络信息泄露到文档或测试文件
+- [ ] `VpnWifiShare.exe --apply` 后 ICS 注册表与虚拟热点网卡索引一致，失败时明确报错而不是假成功
+- [ ] `VpnWifiShare.exe --render <file.png>` 检查主界面与 `help` 页无遮挡、无圆角残边
 - [ ] 涉及安装器的改动：验证升级保留 `settings.ini`、日志与热点配置，且回滚路径有效
-- [ ] 涉及选项的改动：确认自动保存到 `%LOCALAPPDATA%\TailsShare\settings.ini` 且重开恢复
+- [ ] 涉及选项的改动：确认自动保存到 `%LOCALAPPDATA%\VpnWifiShare\settings.ini` 且重开恢复
 - [ ] 新增文案同步更新 `src/Strings.cs` 与 `installer/Localization.cs` 的语言条目
 
 ## 报告问题
 
-使用 Bug report 模板，尽量附上脱敏后的 `--diag` 输出（删除 SSID、网卡 GUID、IP、日志中的本机路径）与 `TailsShare.log` 相关片段。涉及界面问题时请附截图。
+使用 Bug report 模板，尽量附上脱敏后的 `--diag` 输出（删除 SSID、网卡 GUID、IP、日志中的本机路径）与 `VpnWifiShare.log` 相关片段。涉及界面问题时请附截图。
 
 ## 审核与合并流程
 

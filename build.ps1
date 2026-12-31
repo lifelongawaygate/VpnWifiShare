@@ -1,4 +1,4 @@
-# Builds TailsShare.exe into dist\. Attribution is preserved in LICENSE.
+# Builds VpnWifiShare.exe into dist\. Attribution is preserved in LICENSE.
 # Uses only the C# compiler that ships with Windows 10/11 (.NET Framework 4.8): nothing to install.
 #   powershell -ExecutionPolicy Bypass -File build.ps1
 #   ... -Test    builds into dist-test\ without the administrator prompt, for trying the window and the installer
@@ -32,13 +32,13 @@ $common = @('/nologo', '/optimize+', '/target:winexe', '/platform:anycpu', '/cod
     "/lib:$fx,$(Join-Path $fx 'WPF')", '/r:System.dll', '/r:System.Core.dll', '/r:System.Xaml.dll',
     '/r:WindowsBase.dll', '/r:PresentationCore.dll', '/r:PresentationFramework.dll')
 
-$app = Join-Path $work 'TailsShare.exe'
+$app = Join-Path $work 'VpnWifiShare.exe'
 & $csc $common "/out:$app" "/resource:$(Join-Path $src 'MainWindow.xaml'),MainWindow.xaml" `
     '/r:System.Management.dll' '/r:System.ServiceProcess.dll' '/r:System.Runtime.dll' '/r:System.Threading.Tasks.dll' `
     '/r:System.Runtime.InteropServices.WindowsRuntime.dll' `
     "/r:$(Join-Path $winmd 'Windows.Foundation.winmd')" "/r:$(Join-Path $winmd 'Windows.Networking.winmd')" `
     (Join-Path $src 'App.cs') (Join-Path $src 'Engine.cs') (Join-Path $src 'Strings.cs') (Join-Path $src 'Log.cs') $versionFile
-if ($LASTEXITCODE -ne 0) { throw 'TailsShare.exe did not compile' }
+if ($LASTEXITCODE -ne 0) { throw 'VpnWifiShare.exe did not compile' }
 
 function Add-Signature($file) {
     if (-not $Thumbprint) { return }

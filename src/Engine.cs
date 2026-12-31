@@ -1,4 +1,4 @@
-// TailsShare - network engine.
+// VpnWifiShare - network engine.
 // Derived from Share VPN for Windows (Copyright (c) 2026 plaipa, MIT License; see LICENSE).
 // Adapted: robust ICS migration for Wi-Fi Direct virtual adapters missing from legacy
 // HNetCfg.HNetShare enumeration, registry/COM synchronization, kill switch and diagnostics.
@@ -1187,9 +1187,10 @@ namespace ShareVPN
     }
 
     /// <summary>
-    /// Settings live in %LOCALAPPDATA%\TailsShare\settings.ini so they always belong to the same
+    /// Settings live in %LOCALAPPDATA%\VpnWifiShare\settings.ini so they always belong to the same
     /// Windows user profile and survive UAC elevation, updates and reinstalls. Legacy values in
-    /// HKCU\Software\ShareVPN are migrated once on first run. Hotspot passwords are never stored here.
+    /// %LOCALAPPDATA%\TailsShare\settings.ini and HKCU\Software\ShareVPN are migrated once on first
+    /// run. Hotspot passwords are never stored here.
     /// </summary>
     public static class Settings
     {
@@ -1203,7 +1204,7 @@ namespace ShareVPN
             {
                 return System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "TailsShare", "settings.ini");
+                    "VpnWifiShare", "settings.ini");
             }
         }
 
@@ -1226,14 +1227,31 @@ namespace ShareVPN
                 }
                 else
                 {
-                    using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RegPath))
+                    // One-time migration from the legacy 1.1.x settings folder.
+                    string legacy = System.IO.Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "TailsShare", "settings.ini");
+                    if (System.IO.File.Exists(legacy))
                     {
-                        if (k != null)
-                            foreach (string name in k.GetValueNames())
-                            {
-                                string v = k.GetValue(name) as string;
-                                if (v != null) values[name] = v;
-                            }
+                        foreach (string raw in System.IO.File.ReadAllLines(legacy, Encoding.UTF8))
+                        {
+                            string line = raw.TrimEnd('\r', '\n');
+                            int eq = line.IndexOf('=');
+                            if (eq <= 0) continue;
+                            values[line.Substring(0, eq).Trim()] = line.Substring(eq + 1);
+                        }
+                    }
+                    else
+                    {
+                        using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RegPath))
+                        {
+                            if (k != null)
+                                foreach (string name in k.GetValueNames())
+                                {
+                                    string v = k.GetValue(name) as string;
+                                    if (v != null) values[name] = v;
+                                }
+                        }
                     }
                     Save(values);
                 }

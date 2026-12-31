@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace TailsShareInstaller
+namespace VpnWifiShareInstaller
 {
     internal static class Ui
     {
@@ -205,7 +205,7 @@ namespace TailsShareInstaller
                 ? _installed.Dir : Engine.DefaultDir(_machine);
 
             using (Graphics g = CreateGraphics()) Ui.ScaleFactor = g.DpiX / 96f;
-            Text = "TailsShare Setup";
+            Text = "VpnWifiShare Setup";
             AutoScaleMode = AutoScaleMode.None;
             Size = new Size(Ui.S(680), Ui.S(650));
             MinimumSize = new Size(Ui.S(520), Ui.S(460));
@@ -481,7 +481,7 @@ namespace TailsShareInstaller
         void ApplyTexts()
         {
             Text = Loc.T("title");
-            _title.Text = "TailsShare " + BuildInfo.Version;
+            _title.Text = "VpnWifiShare " + BuildInfo.Version;
             _subtitle.Text = Loc.T("subtitle");
             _welcomeHead.Text = Loc.T("welcome_head");
             _welcomeDesc.Text = Loc.F("welcome_desc", BuildInfo.Version);

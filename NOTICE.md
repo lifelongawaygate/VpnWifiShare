@@ -1,6 +1,6 @@
-# TailsShare — 许可与版权声明
+# VpnWifiShare — 许可与版权声明
 
-TailsShare 以 MIT 许可分发。原版权与 MIT 许可文本完整保留于随附的 `LICENSE` 文件，
+VpnWifiShare（1.2.0 起，原名 TailsShare）以 MIT 许可分发。原版权与 MIT 许可文本完整保留于随附的 `LICENSE` 文件，
 这是 MIT 许可对再分发的硬性条件，属于合规存档，不构成品牌关联、推荐或背书。
 
 第三方权利存档（仅作合规记录）：
@@ -51,5 +51,12 @@ TailsShare 对外以独立品牌呈现：程序界面、帮助文案、安装器
     本机实测结论：`netsh wlan show wirelesscapabilities` 显示 MediaTek MT7921 的 `Soft AP: Not supported`；
     Windows 将热点 GO 虚拟网卡绑定到具体物理卡，驱动在上行 5 GHz 时会跟随 5 GHz，软件无法绕过。可靠做法是将
     上行 Wi‑Fi 连到 2.4 GHz 网络，或使用有线/USB 上行。软件不做任何 VPN、代理或 DNS 改动。
+
+13. 1.2.0：项目由 `TailsShare` 更名为 `VpnWifiShare`，使名称直接表达「把 VPN 通过 Wi‑Fi 热点共享」；
+    软件、安装器、仓库、界面与文档统一新名，图标（开启的锁 + 信号波）保持不变。升级兼容：首次运行自动把
+    `%LOCALAPPDATA%\TailsShare\settings.ini` 与旧注册表 `HKCU\Software\ShareVPN` 迁移到
+    `%LOCALAPPDATA%\VpnWifiShare\settings.ini`，并复制旧日志；安装器识别旧卸载项与旧安装目录进行原地升级，
+    保留设置、热点密码与日志。新增 PR 隐私/许可门禁、CODEOWNERS、SECURITY.md、MAINTAINERS.md 与 GOVERNANCE.md。
+    上述 1.1.x 条目中的 `TailsShare-Setup-1.1.5.exe` 等名称均为当时历史名称。
 
 MIT 许可允许使用、复制、修改、分发，只需保留原版权声明与许可文本，本程序遵守该条件。

@@ -1,4 +1,4 @@
-// TailsShare - window and command line.
+// VpnWifiShare - window and command line.
 // Derived from Share VPN for Windows (Copyright (c) 2026 plaipa, MIT License; see LICENSE).
 using System;
 using System.Collections.Generic;
@@ -21,9 +21,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
-[assembly: AssemblyTitle("TailsShare")]
-[assembly: AssemblyProduct("TailsShare")]
-[assembly: AssemblyCompany("TailsShare")]
+[assembly: AssemblyTitle("VpnWifiShare")]
+[assembly: AssemblyProduct("VpnWifiShare")]
+[assembly: AssemblyCompany("VpnWifiShare")]
 [assembly: AssemblyCopyright("Copyright © 2026 plaipa. MIT License. Adapted 2026.")]
 
 namespace ShareVPN
@@ -48,12 +48,12 @@ namespace ShareVPN
                 }
                 catch (Exception)
                 {
-                    MessageBox.Show("TailsShare requires administrator privileges to share a VPN hotspot.",
-                                    "TailsShare", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("VpnWifiShare requires administrator privileges to share a VPN hotspot.",
+                                    "VpnWifiShare", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return 1;
                 }
             }
-            Log.Info("=== TailsShare " + Assembly.GetExecutingAssembly().GetName().Version +
+            Log.Info("=== VpnWifiShare " + Assembly.GetExecutingAssembly().GetName().Version +
                      " started admin=" + Engine.IsAdmin() + " logging=" + Log.Enabled +
                      " args=[" + string.Join(" ", args) + "]");
             // --stop: used by the uninstaller / updater. Exit code 0 = sharing is off.
@@ -130,7 +130,7 @@ namespace ShareVPN
             }
 
             bool first;
-            string mutexName = args.Contains("--render") ? "TailsShare.SingleInstance.Render" : "TailsShare.SingleInstance";
+            string mutexName = args.Contains("--render") ? "VpnWifiShare.SingleInstance.Render" : "VpnWifiShare.SingleInstance";
             using (new Mutex(true, mutexName, out first))
             {
                 if (!first) { FocusOther(); return 0; }
@@ -146,7 +146,7 @@ namespace ShareVPN
                 catch (Exception e)
                 {
                     Log.Exception(e);
-                    MessageBox.Show(e.ToString(), "TailsShare", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(e.ToString(), "VpnWifiShare", MessageBoxButton.OK, MessageBoxImage.Error);
                     return 1;
                 }
             }

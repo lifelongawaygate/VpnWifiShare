@@ -1,6 +1,6 @@
 # Governance
 
-TailsShare 采用「开放讨论 + maintainer 把关」的轻量治理模型，目标是避免单点审核，同时不牺牲隐私与合规底线。
+VpnWifiShare 采用「开放讨论 + maintainer 把关」的轻量治理模型，目标是避免单点审核，同时不牺牲隐私与合规底线。
 
 ## 决策方式
 

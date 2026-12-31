@@ -1,8 +1,8 @@
-# TailsShare
+# VpnWifiShare
 
 > Share a Windows VPN connection over Wi‑Fi hotspot — zero telemetry, no DNS/proxy changes.
 
-TailsShare 是一个 Windows 桌面工具，把本机已连接的 VPN（TUN / 虚拟网卡）通过 Windows 移动热点共享给 Tails、手机或其他设备。它只操作 Windows ICS 与热点配置，**不修改任何 VPN、代理、DNS 或网络出口设置**。
+VpnWifiShare 是一个 Windows 桌面工具，把本机已连接的 VPN（TUN / 虚拟网卡）通过 Windows 移动热点共享给 Tails、手机或其他设备。它只操作 Windows ICS 与热点配置，**不修改任何 VPN、代理、DNS 或网络出口设置**。
 
 ## 功能
 
@@ -11,7 +11,7 @@ TailsShare 是一个 Windows 桌面工具，把本机已连接的 VPN（TUN / �
 - **看门狗**：UI 开关或 `--watch` 后台常驻，热点/ICS 被系统意外停止时自动恢复。
 - **DNS 暴露只读检测**：状态行、`Check DNS` 与 `--dns` 报告，发现物理网卡仍指向运营商 DNS 时给出提示，但**从不擅自改 DNS**。
 - **频段与空口检测**：可选 2.4 / 5 GHz + WPA2，显示实际广播频段与信道；读取空口扫描结果判断是否与请求一致。
-- **设置记忆**：语言、来源/热点网卡、频段、开关、窗口大小与标签页保存在 `%LOCALAPPDATA%\TailsShare\settings.ini`；热点密码只留在 Windows 热点配置中，不复制到该文件。
+- **设置记忆**：语言、来源/热点网卡、频段、开关、窗口大小与标签页保存在 `%LOCALAPPDATA%\VpnWifiShare\settings.ini`；热点密码只留在 Windows 热点配置中，不复制到该文件。
 - **本地日志**：默认开启、可关闭，512 KB 轮转，不记录热点密码。
 - **单文件安装器**：管理员提权、升级/修复/重装、静默安装 `/S`、卸载、SHA‑256 完整性校验，升级保留设置、日志与热点配置；中英双语。
 
@@ -30,8 +30,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 powershell -ExecutionPolicy Bypass -File build-installer.ps1
 ```
 
-产物为 `dist\TailsShare.exe` 与 `dist\TailsShare-Setup-<VERSION>.exe`。
-`build.ps1 -Test` 会构建不带管理员提示的 `dist-test\TailsShare.exe`，方便调试界面。
+产物为 `dist\VpnWifiShare.exe` 与 `dist\VpnWifiShare-Setup-<VERSION>.exe`。
+`build.ps1 -Test` 会构建不带管理员提示的 `dist-test\VpnWifiShare.exe`，方便调试界面。
 可选 `-Thumbprint <id>` 使用 Windows 证书库中的代码签名证书签名。
 
 ## 命令行
@@ -53,7 +53,7 @@ powershell -ExecutionPolicy Bypass -File build-installer.ps1
 
 ## 隐私边界
 
-- 零遥测、无网络上报；日志仅写入本机 `%LOCALAPPDATA%\TailsShare\TailsShare.log`。
+- 零遥测、无网络上报；日志仅写入本机 `%LOCALAPPDATA%\VpnWifiShare\VpnWifiShare.log`。
 - 不修改 VPN、代理、DNS 或系统网络出口设置；DNS 检测为只读。
 - 提交 Issue 时请先检查 `--diag` 输出，去掉本机 SSID、网卡 GUID、IP 等个人网络信息。
 
