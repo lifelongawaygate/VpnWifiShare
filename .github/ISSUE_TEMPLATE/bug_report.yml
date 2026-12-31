@@ -1,0 +1,43 @@
+name: Bug report
+description: 报告缺陷或异常行为
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先阅读 [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md)。
+        **发布前务必脱敏**：删除 `--diag` 与日志中的 SSID、网卡 GUID、IP 地址、本机用户名和路径。不要上传真实的热点密码。
+  - type: input
+    id: version
+    attributes:
+      label: TailsShare 版本
+      placeholder: "1.1.5"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 复现步骤、期望行为与实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: diag
+    attributes:
+      label: 脱敏后的 `--diag` 输出
+      render: text
+      description: "以管理员运行 `TailsShare.exe --diag diag.txt`，删掉个人网络标识后粘贴"
+  - type: textarea
+    id: log
+    attributes:
+      label: 相关日志片段
+      render: text
+      description: "`%LOCALAPPDATA%\\TailsShare\\TailsShare.log` 中出错前后的部分，请确认无敏感信息"

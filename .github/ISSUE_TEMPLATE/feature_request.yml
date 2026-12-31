@@ -1,0 +1,23 @@
+name: Feature request
+description: 提出改进建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 描述使用场景与当前痛点
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 期望的行为或界面变化
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        请留意项目边界：**不修改 VPN、代理、DNS 或网络出口设置**，且保持零遥测。

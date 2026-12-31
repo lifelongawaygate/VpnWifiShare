@@ -1,0 +1,24 @@
+# Build outputs (binaries are published on GitHub Releases, not committed)
+/dist/
+/dist-test/
+/installer/BuildInfo.cs
+
+# Icon design drafts and candidate sheets
+/_icon_candidate_*.png
+/_icon_candidates.png
+
+# Local diagnostics, settings and logs (may contain network identifiers)
+*.log
+diag.txt
+_diag*.txt
+_apply*.txt
+_restore*.txt
+settings.ini
+driver-backup.ini
+
+# Windows / editor artifacts
+Thumbs.db
+Desktop.ini
+.vs/
+*.suo
+*.user

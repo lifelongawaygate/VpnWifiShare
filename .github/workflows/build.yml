@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build main app
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+          & .\build.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'build.ps1 failed' }
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+          & .\build-installer.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'build-installer.ps1 failed' }
+
+      - name: Verify artifacts
+        shell: pwsh
+        run: |
+          $app = Get-Item .\dist\TailsShare.exe
+          $setup = Get-Item .\dist\TailsShare-Setup-*.exe | Select-Object -Last 1
+          if (-not $app -or -not $setup) { throw 'Missing build artifacts' }
+          Get-FileHash -Algorithm SHA256 $app.FullName, $setup.FullName |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path -Leaf $_.Path)" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tailsshare-build
+          path: |
+            dist/TailsShare.exe
+            dist/TailsShare-Setup-*.exe
