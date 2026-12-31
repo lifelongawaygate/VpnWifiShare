@@ -29,6 +29,13 @@
 
 使用 Bug report 模板，尽量附上脱敏后的 `--diag` 输出（删除 SSID、网卡 GUID、IP、日志中的本机路径）与 `TailsShare.log` 相关片段。涉及界面问题时请附截图。
 
+## 审核与合并流程
+
+- 每个 PR 自动触发两项 CI：`Privacy & license gate`（凭据、个人网络标识、许可与边界检查）与 `Build app & installer`（编译与 SHA‑256 输出）。两项必须全绿。
+- `.github/CODEOWNERS` 会自动请求维护者审阅；欢迎任何人在 PR 中提出审查意见，不只限于维护者。
+- 合并要求见 [`GOVERNANCE.md`](GOVERNANCE.md) 与 [`MAINTAINERS.md`](MAINTAINERS.md)：单人维护期由 owner 审阅合并；有 ≥2 位 maintainer 后启用分支保护，要求至少 1 人批准且不可自批。
+- 漏洞请勿公开提交，按 [`SECURITY.md`](SECURITY.md) 走私有安全公告。
+
 ## 提交规范
 
 提交信息使用简洁的祈使句，例如 `Fix ICS verify after routing`、`Add 2.4 GHz band mismatch hint`。一个 PR 聚焦一件事。

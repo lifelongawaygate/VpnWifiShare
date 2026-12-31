@@ -57,6 +57,10 @@ powershell -ExecutionPolicy Bypass -File build-installer.ps1
 - 不修改 VPN、代理、DNS 或系统网络出口设置；DNS 检测为只读。
 - 提交 Issue 时请先检查 `--diag` 输出，去掉本机 SSID、网卡 GUID、IP 等个人网络信息。
 
+## 参与、治理与安全
+
+欢迎 Issue 与 PR，请先读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。审核与合并规则见 [`GOVERNANCE.md`](GOVERNANCE.md)、维护者职责见 [`MAINTAINERS.md`](MAINTAINERS.md)；漏洞请按 [`SECURITY.md`](SECURITY.md) 私有报告。每个 PR 都会自动运行隐私/许可门禁（`tools/check_privacy.py`）与双构建 CI。
+
 ## 许可与致谢
 
 以 MIT 许可分发，完整版权与许可文本见 [`LICENSE`](LICENSE)。第三方权利、参考来源与独立实现说明见 [`NOTICE.md`](NOTICE.md)。

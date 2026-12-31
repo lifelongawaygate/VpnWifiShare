@@ -1,0 +1,8 @@
+# Reviewers are requested automatically on every pull request.
+# After inviting trusted collaborators in Settings -> Collaborators,
+# add their GitHub handles below so review is never a single-person bottleneck.
+* @lifelongawaygate
+/src/ @lifelongawaygate
+/installer/ @lifelongawaygate
+/tools/ @lifelongawaygate
+/.github/ @lifelongawaygate
