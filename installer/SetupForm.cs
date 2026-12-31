@@ -26,12 +26,16 @@ namespace VpnWifiShareInstaller
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowOnly;
             Padding = new Padding(Ui.S(16), Ui.S(14), Ui.S(16), Ui.S(14));
+            Resize += delegate { Invalidate(); };
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            // Clear the whole client area before drawing so stale rounded borders
+            // can never accumulate into stacked lines when the card height changes.
+            g.Clear(Color.FromArgb(245, 246, 248));
             Rectangle r = new Rectangle(0, 0, Width - 1, Height - 1);
             using (GraphicsPath path = Rounded(r, Ui.S(8)))
             using (SolidBrush b = new SolidBrush(Color.White))
@@ -143,12 +147,12 @@ namespace VpnWifiShareInstaller
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(BackColor);
+            g.Clear(Color.FromArgb(245, 246, 248));
             Rectangle r = new Rectangle(1, 1, Width - 3, Height - 3);
             using (GraphicsPath outer = CardPanel.Rounded(r, r.Width / 2))
-            using (SolidBrush halo = new SolidBrush(Color.FromArgb(230, 244, 255)))
+            using (SolidBrush halo = new SolidBrush(Color.FromArgb(226, 240, 255)))
             using (SolidBrush fill = new SolidBrush(Color.FromArgb(22, 119, 255)))
-            using (Pen pen = new Pen(Color.White, Ui.F(3f)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            using (Pen pen = new Pen(Color.White, Ui.F(2.6f)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
             {
                 g.FillPath(halo, outer);
                 int inset = Ui.S(5);
@@ -301,7 +305,7 @@ namespace VpnWifiShareInstaller
             _pageProgress.Controls.Add(gcard);
 
             // Page 3: done — centered success card, adapts to any window size
-            _doneCard = new CardPanel { Dock = DockStyle.Top };
+            _doneCard = new CardPanel { Dock = DockStyle.Top, AutoSize = false };
             _doneContent = new Panel { BackColor = Color.Transparent };
             _badgeRow = new Panel { Dock = DockStyle.Top, Height = Ui.S(56), Margin = new Padding(0, 0, 0, Ui.S(4)), BackColor = Color.Transparent };
             _doneBadge = new StatusBadge();

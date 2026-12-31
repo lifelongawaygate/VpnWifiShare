@@ -599,15 +599,30 @@ namespace ShareVPN
             return null;
         }
 
+        /// <summary>Faster adapter wait: quick polling early, capped total time.</summary>
         static Adapter WaitForHotspotAdapter()
         {
-            Adapter a = TryHotspotAdapter(30);
-            if (a == null)
+            HashSet<string> hardware = HardwareAdapterIds();
+            var none = new Dictionary<string, RasLink>();
+            DateTime end = DateTime.UtcNow.AddSeconds(8);
+            int polls = 0;
+            while (DateTime.UtcNow <= end)
             {
-                Log.Error("HotspotAdapter not found after 15s");
-                throw new ShareException("err_hotspot_adapter");
+                foreach (NetworkInterface ni in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != OperationalStatus.Up) continue;
+                    Adapter a = Describe(ni, hardware, none);
+                    if (a.IsHotspot && a.Ip != null)
+                    {
+                        if (polls > 0) Log.Info("HotspotAdapter " + a.Name + "#" + a.Index + " ip=" + a.Ip + " polls=" + polls);
+                        return a;
+                    }
+                }
+                polls++;
+                Thread.Sleep(polls <= 10 ? 200 : 400);
             }
-            return a;
+            Log.Error("HotspotAdapter not found after 8s");
+            throw new ShareException("err_hotspot_adapter");
         }
 
         // ------------------------------------------------------------------ Internet Connection Sharing (ICS)
@@ -921,6 +936,36 @@ namespace ShareVPN
         }
 
         /// <summary>
+        /// True when the hotspot, its AP settings, ICS binding and preferred VPN source already
+        /// match the request. Rebuilding a healthy session on this Windows 11 build requires a
+        /// SharedAccess restart that drops the hotspot virtual adapter and costs ~30 seconds.
+        /// </summary>
+        static bool SameId(string a, string b) { return NormalizeId(a) == NormalizeId(b); }
+
+        static bool AlreadySharing(Snapshot s, NetworkOperatorTetheringManager tm, Adapter from, Adapter spot, ShareRequest r)
+        {
+            if (tm == null || tm.TetheringOperationalState != TetheringOperationalState.On) return false;
+            if (!s.HotspotOn || !s.IcsReadable || spot == null || spot.Ip == null) return false;
+            if (s.Ssid != r.Ssid.Trim() || s.Passphrase != r.Passphrase) return false;
+            string band = Settings.Get("hotspotBand", "2.4");
+            TetheringWiFiBand wantBand = band == "5" ? TetheringWiFiBand.FiveGigahertz
+                                       : band == "auto" ? TetheringWiFiBand.Auto
+                                       : TetheringWiFiBand.TwoPointFourGigahertz;
+            if (s.HotspotBand != wantBand.ToString()) return false;
+            if (s.HotspotAuth != TetheringWiFiAuthenticationKind.Wpa2.ToString()) return false;
+            // Registry must bind the exact VPN source to the hotspot adapter, and COM must
+            // confirm the public side is that VPN. Windows 11 omits the private side from
+            // HNetCfg.HNetShare on this hardware, so IcsPrivateId is allowed to be absent.
+            if (s.IcsPublicIndex != from.Index || s.IcsPrivateIndex != spot.Index) return false;
+            if (!SameId(s.IcsPublicId, from.Id)) return false;
+            // icssvc must already prefer this VPN as the hotspot's Internet source.
+            byte[] pref = ReadPreferredPublic();
+            Guid g;
+            if (!Guid.TryParse(from.Id, out g)) return false;
+            return pref != null && Hex(pref) == Hex(g.ToByteArray());
+        }
+
+        /// <summary>
         /// Shares the chosen connection. If a VPN was asked for and none is connected, nothing is changed:
         /// devices are never moved to the direct connection by accident.
         /// </summary>
@@ -938,6 +983,18 @@ namespace ShareVPN
             if (r.Output == ShareRequest.Hotspot)
             {
                 CheckHotspotRequest(s, r);
+                // Idempotent fast path: if the hotspot, ICS binding and VPN source already
+                // match the request, avoid tearing down and rebuilding a working session.
+                // On this Windows 11 build every full rebuild needs a SharedAccess restart
+                // that drops the hotspot adapter and costs ~30 seconds.
+                Adapter activeSpot = s.All.FirstOrDefault(a => a.IsHotspot && a.Ip != null);
+                if (!direct && from.IsVpn && AlreadySharing(s, HotspotManager(s.Physical), from, activeSpot, r))
+                {
+                    State.Save(from.Id, ShareRequest.Hotspot);
+                    to = activeSpot;
+                    Log.Info("Apply no-op: already sharing " + from.Name + "#" + from.Index + " -> " + to.Name + "#" + to.Index);
+                    return;
+                }
                 // An old ICS pair would keep the hotspot from starting cleanly.
                 foreach (IcsConnection c in IcsConnections()) if (c.Shared) c.Disable();
                 // Point Mobile Hotspot's Internet source at the VPN before starting it.
@@ -979,7 +1036,7 @@ namespace ShareVPN
                             {
                                 Log.Warn("Hotspot restart attempt " + (attempt + 1) + " failed: " + e.Message);
                             }
-                            Thread.Sleep(1500);
+                            Thread.Sleep(800);
                         }
                         NetworkOperatorTetheringManager finalTm = HotspotManager(s.Physical);
                         if (finalTm == null || finalTm.TetheringOperationalState != TetheringOperationalState.On)
